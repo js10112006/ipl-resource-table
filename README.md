@@ -1,64 +1,88 @@
-# IPL-Specific Resource Table for Target Resetting in T20 Cricket
+# The JS Protocol: IPL-Calibrated Resource Matrix for Target Resetting in Weather-Interrupted T20 Matches
 
-An empirical and model-calibrated resource allocation framework designed for high-scoring limited-overs cricket formats. This repository contains the data processing pipelines, non-linear optimization routines, and generated 20x10 resource percentage lookup tables specifically calibrated on Indian Premier League (IPL) delivery datasets.
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Status](https://img.shields.io/badge/Status-Research%20%26%20Benchmarking-brightgreen.svg)]()
+
+## Overview
+
+**The JS Protocol** is an end-to-end empirical framework for constructing, calibrating, and evaluating a Twenty20 (T20) cricket resource allocation table specifically for the **Indian Premier League (IPL)** rather than relying on standard 50-over Duckworth–Lewis–Stern (DLS) assumptions.
+
+The workflow spans three stages:
+1. **Empirical Data Extraction:** Computing observed scoring resources across match states from historical IPL ball-by-ball records (Cricsheet).
+2. **Exponential Decay Calibration:** Fitting a smooth, monotonic resource matrix ($121 \times 10$ across balls/overs remaining and wickets lost) via non-linear least squares (`scipy.optimize.curve_fit`).
+3. **Match-State Benchmarking:** Computing revised targets ($T_2$), par scores ($P_2$), and run-rate comparisons across rain-interrupted IPL matches against official DLS outcomes.
 
 ---
 
-## 📌 Repository Structure
+## Key Highlights
+
+* **Format-Specific Calibration:** Replaces generic ODI-rooted resource curves with parameters fitted directly to IPL scoring dynamics.
+* **Empirical Benchmarking:** Evaluated across **23 rain-interrupted IPL matches**, achieving **65.2% agreement** with official DLS targets/par scores and a **median difference of 0 runs**.
+* **Visual & Tabular Diagnostics:** Includes resource decay curves, $\Delta \mathbf{R}$ divergence heatmaps, over-wise and ball-by-ball resource tables, and match-by-match comparison sheets.
+
+---
+
+## Repository Structure
+
+> Note: Check the exact folder names in your local working tree (`codes/`, `final_csv/`, `resource tables/`, `new/`, etc.) and update links if needed.
 
 ```text
-DLS_2026/
-├── charts/             # Generated visualization plots and curve fits
-├── codes/              # Python scripts for data processing & model fitting
-├── final_csv/          # Cleaned, processed IPL ball-by-ball outputs
-├── ipl_csv2/           # Raw IPL delivery logs dataset
-├── resource tables/    # Final calculated and calibrated IPL resource matrices
-├── requirements.txt    # Python dependencies
-└── README.md           # Project documentation
+ipl-resource-table/
+├── codes/                  # Data processing, curve fitting, table generation, and comparison scripts
+├── final_csv/              # Fitted parameter tables, evaluation metrics, and exported resource CSVs/workbooks
+├── resource tables/        # Visual table exports and gap/difference charts (.png)
+├── new/                    # Updated scripts, charts/tables, and final output assets
+├── README.md               # Project documentation
+└── requirements.txt        # Python dependencies
 ```
----
-
-## ⚙️ Methodology
-
-1. **Data Ingestion & Event Extraction (`ipl_csv2/` & `final_csv/`):**  
-   Raw ball-by-ball IPL delivery logs are parsed into discrete match-state coordinates $(u, w)$, where $u \in [0.0, 20.0]$ represents remaining overs and $w \in [0, 9]$ represents lost wickets.
-
-2. **Empirical Matrix Aggregation:**  
-   Average remaining runs are computed for every valid $(u, w)$ state across historical IPL innings to build an initial raw resource grid.
-
-3. **Non-Linear Parameter Calibration (`codes/`):**  
-   To resolve data sparsity in rare match states (e.g., late overs with high wicket loss), we fit a non-linear exponential decay function $R(u, w) = Z_0(w) \cdot \left(1 - e^{-b(w) \cdot u}\right)$ using Levenberg-Marquardt least-squares optimization.
-
-4. **Resource Matrix Normalization (`resource tables/`):**  
-   Trajectories are normalized against the full-resource baseline ($20.0$ overs, $0$ wickets = $100\%$) to generate calibrated lookup tables tailored to IPL scoring dynamics.
 
 ---
 
-## 🚀 How to Run
+## Getting Started
 
-### 1. Prerequisites
-Ensure Python 3.8+ is installed, then install dependencies:
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/js10112006/ipl-resource-table.git](https://github.com/js10112006/ipl-resource-table.git)
+cd ipl-resource-table
+```
+
+### 2. Set Up a Virtual Environment & Install Dependencies
+```bash
+python3 -m venv myenv
+source myenv/bin/activate      # On Windows: myenv\Scripts\activate
 pip install -r requirements.txt
-### 2. Execute Pipeline
-Run the calibration and table generation scripts inside the `codes/` directory:
-cd codes
-python exponential.py
+```
 
-Output charts and optimized resource CSVs will auto-populate in `charts/` and `resource tables/`.
+### 3. Run the Pipeline
+Execute the scripts inside `codes/` (or `new/codes/`) in order to process the match data, fit the exponential resource parameters, generate the resource matrices and charts, and run the 23-match DLS comparison:
 
----
-
-## 📜 Citation & References
-
-If you cite or adapt this model in your research, please use the following references:
-
-* **Duckworth, F. C., & Lewis, A. J. (1998).** *A fair method of resetting targets in interrupted two-innings matches.* Journal of the Operational Research Society, 49(2), 116–127.
-* **Stern, S. E. (2016).** *An overview of the Duckworth-Lewis-Stern method for target resetting in interrupted limited-overs cricket matches.* Journal of Sports Analytics, 2(1), 3–16.
-* **Cricsheet (2026).** *Ball-by-ball IPL dataset logs.* Available at: https://cricsheet.org/
+```bash
+# Example workflow (adjust filenames to match your scripts in codes/)
+python codes/data.py
+python codes/resource_table.py
+python codes/comparison.py
+python codes/heatmap.py
+```
 
 ---
 
-## 👥 Authors
+## Outputs & Artifacts
+
+* **Resource Matrices:** Full ball-by-ball ($121 \times 10$) and over-wise resource tables in `final_csv/` and visual exports in `resource tables/`.
+* **Model Fit & Divergence:** Fitted parameters, goodness-of-fit metrics, decay curves, and $\Delta \mathbf{R} = \mathbf{R}_{\text{JS}} - \mathbf{R}_{\text{DLS}}$ heatmaps comparing JS Protocol against Standard DLS.
+* **Match Benchmark:** Side-by-side target and par-score comparisons across 23 rain-affected IPL matches.
+
+---
+
+## Author & Citation
 
 * **Juyee Shirkhedkar** – *Independent Researcher* – [juyee1010@gmail.com](mailto:juyee1010@gmail.com)
 * **Sandeep Shirkhedkar** – *Independent Researcher* – [shirkhedkar@yahoo.com](mailto:shirkhedkar@yahoo.com)
+If you use this code, tables, or methodology in academic or analytical work, please cite the paper and repository:
+```bibtex
+@misc{shirkhedkar2026jsprotocol,
+  author       = {Shirkhedkar, Juyee and Shirkhedkar, Sandeep},
+  title        = {The JS Protocol: Constructing an IPL-Specific Resource Table for Target Resetting in Weather-Interrupted T20 Matches},
+  year         = {2026},
+  howpublished = {\url{[https://github.com/js10112006/ipl-resource-table](https://github.com/js10112006/ipl-resource-table)}}
+}
